@@ -1,0 +1,9 @@
+{% extends "base.html" %} {% block content %}
+<div class="container">
+  <h1>Hi, {{ current_user.username }}</h1>
+  <p>
+    All your {{ quantity_expenses }} expenses sums up to: <span>&#36;</span>{{
+    total_expenses|round(2, 'floor') }}!
+  </p>
+</div>
+{% endblock %}

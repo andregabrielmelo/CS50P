@@ -1,0 +1,101 @@
+{% extends "base.html" %} {% import 'bootstrap_wtf.html' as wtf %} {% block
+content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="container mb-3">
+  <h1 class="fs-1">Analysis</h1>
+  <hr />
+  <div class="row">
+    <div class="col-6">
+      <h1 class="fs-1">Expenses By Category</h1>
+      <div class="container-fluid" style="height: 40vh; width: 90vw">
+        <canvas id="ExpensesCategories" style="width: 100%"></canvas>
+      </div>
+    </div>
+    <div class="col-6" id="top">
+      <h1 class="fs-1">Top 5 Expenses</h1>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  (async function () {
+    // Fetch data from the server
+    const response = await fetch("{{ url_for('main.categories') }}");
+    const expensesByCategory = await response.json();
+
+    // Chart.js data
+    const data = {
+      labels: Object.keys(expensesByCategory),
+      datasets: [
+        {
+          data: Object.values(expensesByCategory),
+          backgroundColor: [
+            "#79FC9F",
+            "#524C36",
+            "#36523E",
+            "#66687D",
+            "#A78888",
+            "#A7A188",
+            "#FCE079",
+            "#7984FC",
+            "#FC7979",
+            "#8A8EBD",
+            "#88A791",
+          ],
+          borderColor: [
+            "#212529",
+            "#212529",
+            "#212529",
+            "#212529",
+            "#212529",
+            "#212529",
+          ],
+          hoverOffset: 4,
+          borderAlign: "inner",
+        },
+      ],
+    };
+
+    // Chart.js create chart
+    const ctx2 = document.getElementById("ExpensesCategories");
+    new Chart(ctx2, {
+      type: "doughnut",
+      data: data,
+      options: {
+        plugins: {
+          legend: {
+            display: false,
+          },
+        },
+      },
+    });
+  })();
+
+  (async function () {
+    // Fetch data
+    const url = "{{ url_for('main.search', order_by='desc', quantity=5) }}";
+    const response = await fetch(url);
+    const serverData = await response.json(); // Assume serverData is a list of objects with category and amount
+
+    // Get container
+    let listContainer = document.getElementById("top");
+
+    // Create list
+    let list = document.createElement("ul");
+    list.classList.add("list-group");
+    list.classList.add("list-group-numbered");
+    list.classList.add("list-group-flush");
+
+    // Loop through each category and amount in serverData
+    for (i in serverData) {
+      let item = document.createElement("li");
+      item.classList.add("list-group-item");
+      item.textContent = serverData[i];
+      list.appendChild(item);
+    }
+
+    // Append the entire list to the DOM
+    listContainer.appendChild(list);
+  })();
+</script>
+{% endblock %}

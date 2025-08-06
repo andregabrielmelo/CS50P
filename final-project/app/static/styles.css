@@ -1,0 +1,26 @@
+.mb-none {
+  margin-bottom: 0 !important;
+}
+
+.container-test {
+  border-bottom: solid 1px rgb(73, 80, 87);
+  /* padding-bottom: 1rem; */
+}
+
+.container-test:hover {
+  background-color: rgb(73, 80, 87);
+  color: white;
+}
+
+.btn-all {
+  height: 100%;
+  width: 100%;
+}
+
+#addExpenseCollapse > select {
+  margin-bottom: none;
+}
+
+.minus-icon {
+  vertical-align: top !important;
+}

@@ -1,0 +1,52 @@
+{% extends "base.html" %} {% import 'bootstrap_wtf.html' as wtf %} {% block
+content %}
+<div class="container col-6">
+  <h1 class="fs-1">Register</h1>
+  <hr class="mb-4" />
+  {% set div_classes = ["col-md-12", "col-md-12", "col-md-6", "col-md-6"] %} {{
+  wtf.quick_form(form, action=url_for("auth.register"), novalidate=True) }}
+</div>
+{% endblock %}
+<!--
+    <form class="row g-3 needs-validation" method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="col-md-12">
+        {{ form.username.label(for="inputUsername", class="form-label") }}
+        {{ form.username(type="username", class="form-control" + (" is-invalid" if form.username.errors else ""), id="inputUsername") }}
+        {% if form.username.errors %}
+        <div class="invalid-feedback">
+            {% for error in form.username.errors %} {{ error }} {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-12">
+        {{ form.email.label(for="inputEmail", class="form-label") }}
+        {{ form.email(type="email", class="form-control" + (" is-invalid" if form.email.errors else ""), id="inputEmail") }}
+        {% if form.email.errors %}
+        <div class="invalid-feedback">
+            {% for error in form.email.errors %} {{ error }} {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        {{ form.password.label(for="inputPassword", class="form-label") }}
+        {{ form.password(type="password", class="form-control" + (" is-invalid" if form.password.errors else ""), id="inputPassword") }}
+        {% if form.password.errors %}
+        <div class="invalid-feedback">
+            {% for error in form.password.errors %} {{ error }} {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        {{ form.password_confirmation.label(for="inputPassword_confirmation", class="form-label") }}
+        {{ form.password_confirmation(type="password", class="form-control" + (" is-invalid" if form.password_confirmation.errors else ""), id="inputPassword_confirmation") }}
+        {% if form.password_confirmation.errors %}
+        <div class="invalid-feedback">
+            {% for error in form.password_confirmation.errors %} {{ error }} {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-12">
+        {{ form.submit(class="btn btn-primary", type="submit") }}
+    </div>
+    -->

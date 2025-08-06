@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% import 'bootstrap_wtf.html' as wtf %}
+
+{% block content %}
+    <div class="container mb-3">
+        <h1 class="fs-1">Expenses</h1>
+        <!-- TODO
+            <div class="d-flex justify-content-between mt-3">
+                <select class="form-select" aria-label="Default select example" style="width: 20%">
+                    <option selected>View</option>
+                    <option value="1">One</option>
+                    <option value="2">Two</option>
+                    <option value="3">Three</option>
+                </select>
+                <button type="button" class="btn btn-outline-light" id="delete">Delete</button>
+            </div>
+        -->
+        <hr class="mb-4">
+        <table class="table table-hover mb-none" id="Expenses">
+            <thead></thead>
+            <tbody class="table-group-divider"></tbody>
+        </table>
+        <div class="d-flex justify-content-center container-test mb-3">
+            <button type="button" class="btn btn-all" role="button" data-bs-toggle="collapse" href="#addExpenseCollapse" id="addExpenseBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-lg btn-icons" viewBox="0 0 16 16" id="plus">
+                    <path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"></path>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi btn-icons minus-icon visually-hidden" viewBox="0 0 16 16" id="minus">
+                    <line class="minus-icon" x1="6" y1="12.5" x2="19" y2="12.5" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                </svg>
+            </button>
+        </div>
+        <div class="collapse" id="addExpenseCollapse">
+            {{ wtf.quick_form(form, action=url_for("main.expenses"), novalidate=True, errors=errors) }}
+        </div>
+        <div class="d-flex justify-content-end">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination">
+                </ul>
+              </nav>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+    // When page loads, fetch expenses from the server
+    const expenses_table = document.getElementById("Expenses");
+
+    function makeExpensesTable(data) {
+        // Table head and body 
+        const tbody = expenses_table.getElementsByTagName("tbody")[0];
+        const thead = expenses_table.getElementsByTagName("thead")[0]; 
+
+        // Clear table
+        thead.innerHTML = "";
+        tbody.innerHTML = "";
+
+        // Table columns 
+        const keys = ["category", "amount", "date", "description"];
+        
+        // Table header
+        let header = document.createElement("tr"); // Header row
+
+        // Make table headers
+        for (const key of keys) {
+            let th = document.createElement("th");
+            th.textContent = key.charAt(0).toUpperCase() + key.slice(1); // Capitalize first letter
+            header.appendChild(th);
+
+            if (key == "description") {
+                th.classList.add("col-6");
+            }
+        }
+        
+        // Add delete column
+        let thDelete = document.createElement("th");
+        thDelete.classList.add("col-auto");   
+        header.appendChild(thDelete);
+
+        thead.appendChild(header); // Append header to thead
+
+        // Populate table with data
+        const fragment = document.createDocumentFragment();
+
+        for (const expense of data["items"]) {
+            let row = document.createElement("tr");
+
+            for (const key of keys) {
+                let cell = document.createElement("td");
+
+                if (key === "amount") {
+                    cell.textContent = Number(Math.round(parseFloat(expense[key] + 'e' + 4)) + 'e-' + 4).toFixed(4)
+                } else if (key === "date") {
+                    cell.textContent = new Date(expense[key]).toLocaleDateString();
+                } else {
+                    cell.textContent = expense[key];
+                }
+
+                row.appendChild(cell);
+            }
+
+            // Add delete button to each row
+            let deleteCell = document.createElement("td");
+            let deleteBtn = document.createElement("button");
+            deleteBtn.classList.add("btn-close");
+            // deleteBtn.dataset.id = expense.id;
+            deleteCell.appendChild(deleteBtn);
+            row.appendChild(deleteCell);
+            fragment.appendChild(row);
+
+            // Add event listener to delete button
+            deleteBtn.addEventListener("click", async function() {
+                // Delete expense row from page
+                deleteBtn.closest("tr").remove();
+
+                // Delete expense from data base
+                let response = await fetch("{{ url_for('main.expense') }}", {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({id: expense.id}),
+                });
+
+                if (response.ok) {
+                    getExpenses(expense_url);
+                }
+            });
+        }
+
+        tbody.appendChild(fragment);
+    }
+
+    function pagination(meta, links) {
+        // Meta data contais page, per_page, total_items, total_pages
+        // Links data contains next, prev, self
+
+        // Get the pagination ul element
+        const pagination = document.querySelector(".pagination");
+
+        // Clear the pagination
+        pagination.innerHTML = "";
+
+        // Create previous if it exists
+        if (links.prev) {
+            let prev = document.createElement("li");
+            prev.classList.add("page-item");
+            let prevLink = document.createElement("a");
+            prevLink.classList.add("page-link");
+            prevLink.href = links.prev;
+            prevLink.textContent = "Previous";
+            prev.appendChild(prevLink);
+            pagination.appendChild(prev);
+        }
+
+        // Create page numbers
+        for (let i = 0; i < 3; i++) {
+            // Verifiy if the page number is within the total pages
+            if (meta.page + i > meta.total_pages) {
+                break;
+            }
+
+            // Create the page number
+            let page = document.createElement("li");
+            page.classList.add("page-item");
+            let pageLink = document.createElement("a");
+            pageLink.classList.add("page-link");
+
+            // if current page active
+            if (i == 0) {
+                page.classList.add("active");
+            }
+
+            pageLink.href = `{{ url_for('main.all_expenses') }}?page=${meta.page + i}&per_page=${meta.per_page}`;
+            pageLink.textContent = meta.page + i;
+            page.appendChild(pageLink);
+            pagination.appendChild(page);
+        }
+
+        // Create next if it exists
+        if (links.next) {
+            let next = document.createElement("li");
+            next.classList.add("page-item");
+            let nextLink = document.createElement("a");
+            nextLink.classList.add("page-link");
+            nextLink.href = links.next;
+            nextLink.textContent = "Next";
+            next.appendChild(nextLink);
+            pagination.appendChild(next);
+        }
+    }
+
+    // Correct function definition for async arrow function
+    const checkExpenses = async (expense_url) => {
+
+        // Fetch the expenses data
+        let expensesData = await fetch(expense_url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+        });
+
+        // Parse the response as JSON
+        let expensesJson = await expensesData.json();  // Await the JSON conversion
+        return expensesJson;
+    };
+
+    // Function to get expenses and use the result
+    const getExpenses = async (url) => {
+        let jsonData = await checkExpenses(url);  // Await the result from checkExpenses
+        makeExpensesTable(jsonData);  // Call the function to make the table
+        pagination(jsonData["_meta"], jsonData["_links"]);  // Call the pagination function
+    };
+
+    // Make url
+    const expense_url = {{ url_for('main.all_expenses', page=1, per_page=10)|tojson }};
+    
+    // Call the getExpenses function and log the result
+    getExpenses(expense_url);  // Don't console.log the async function itself, it needs to be awaited
+
+    // Add the event listener once on page load
+    document.querySelector(".pagination").addEventListener("click", function(event) {
+        event.preventDefault();
+        if (event.target.tagName === "A") {
+            getExpenses(event.target.href);
+        }
+    });
+
+    // Toggle the add expense form
+    document.getElementById("addExpenseBtn").addEventListener("click", function() {
+        if (this.children[1].classList.contains("visually-hidden")) {
+            this.children[1].classList.remove("visually-hidden");
+            this.children[0].classList.add("visually-hidden");
+        } else {
+            this.children[0].classList.remove("visually-hidden");
+            this.children[1].classList.add("visually-hidden");
+        }
+    });
+
+    const errors = {{ errors | tojson }};
+    if (errors) {  
+        document.getElementById("addExpenseBtn").click();
+    }
+</script>
+{% endblock %}
